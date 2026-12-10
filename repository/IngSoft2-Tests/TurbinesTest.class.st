@@ -233,3 +233,128 @@ TurbinesTest >> test008ThereIsNoWinnerWhileAShipCanStillPlay [
 		raise: Error
 		withMessageText: 'There is no winner yet'
 ]
+
+{ #category : 'tests' }
+TurbinesTest >> test009ReversedBlackHoleTakesATurbineFromTheOtherShips [
+
+	| aGame someCells |
+	someCells := self cellsWith: BlackHoleCell new at: 5.
+	someCells at: 9 put: BlackHoleCell new.
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 8 1 4 3 2 100 )
+				 onCells: someCells
+				 withDeck: {
+						 ReversePolarity new.
+						 Repeat new }.
+
+	aGame playCard: (aGame deckOf: 'Apollo') first from: 'Apollo' to: 5.
+	self play: 4 turnsOf: aGame.
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame positions at: 'Orion') equals: 5.
+
+	aGame playTurn.
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame positions at: 'Orion') equals: 7.
+	self
+		should: [
+			aGame
+				playCard: (aGame deckOf: 'Apollo') first
+				from: 'Apollo'
+				to: 'Orion' ]
+		raise: Error
+		withMessageText: 'Apollo has no turbines left'
+]
+
+{ #category : 'tests' }
+TurbinesTest >> test010TurbinesLostForDifferentReasonsAddUp [
+
+	| aGame someCells |
+	someCells := self cellsWith: BlackHoleCell new at: 9.
+	someCells at: 6 put: (HyperGravityCell requiringMinimumRoll: 9).
+	aGame := self
+				 gameWithShips: #( 'Apollo' )
+				 rolling: #( 8 1 1 9 )
+				 onCells: someCells
+				 withDeck: {
+						 Repeat new.
+						 Repeat new }.
+
+	self play: 3 turnsOf: aGame.
+	self assert: (aGame positions at: 'Apollo') equals: 6.
+	self deny: aGame isOver.
+
+	aGame playTurn.
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: aGame isOver
+]
+
+{ #category : 'tests' }
+TurbinesTest >> test011BlackHoleWithoutEnoughFuelToGoBackCostsTwoTurbines [
+
+	| aGame |
+	aGame := self
+				 gameWithShips: #( 'Apollo' )
+				 rolling: #( 4 5 )
+				 onCells: (self cellsWith: BlackHoleCell new at: 10)
+				 withDeck: {
+						 Repeat new.
+						 Repeat new }.
+
+	self play: 5 turnsOf: aGame.
+	self assert: (aGame positions at: 'Apollo') equals: 5.
+	self deny: aGame isOver.
+
+	aGame playTurn.
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: aGame isOver
+]
+
+{ #category : 'tests' }
+TurbinesTest >> test012ShipWithoutTurbinesIsStillMovedByTheEffectsOfOtherShips [
+
+	| aGame someCells |
+	someCells := self cellsWith: BlackHoleCell new at: 9.
+	someCells at: 12 put: AtomicBombCell new.
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 8 1 4 1 4 1 8 50 )
+				 onCells: someCells
+				 withDeck: {
+						 Repeat new.
+						 Repeat new }.
+
+	self play: 6 turnsOf: aGame.
+	self assert: (aGame positions at: 'Apollo') equals: 5.
+	self assert: (aGame positions at: 'Orion') equals: 4.
+
+	aGame playTurn.
+	self assert: (aGame positions at: 'Apollo') equals: 1.
+	self assert: (aGame positions at: 'Orion') equals: 1
+]
+
+{ #category : 'tests' }
+TurbinesTest >> test013ShipThatCompletesTheLapsWinsEvenIfAnotherShipWasLeftWithoutTurbines [
+
+	| aGame |
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 1 10 1 10 1 10 1 10 10 10 200 )
+				 onCells:
+				 (self
+					  cellsWith: (HyperGravityCell requiringMinimumRoll: 6)
+					  at: 2)
+				 withDeck: {
+						 Repeat new.
+						 Repeat new }.
+
+	self play: 9 turnsOf: aGame.
+	self deny: aGame isOver.
+
+	aGame playTurn.
+	self assert: aGame isOver.
+	self assert: aGame winner name equals: 'Orion'.
+	self
+		assert: aGame rankings
+		equals: #( 'Orion' 'Apollo' ) asOrderedCollection
+]

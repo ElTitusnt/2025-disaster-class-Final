@@ -106,3 +106,25 @@ ShipTest >> test008HandOfTheShipCannotBeChangedFromOutside [
 
 	self assert: aShip cards isEmpty
 ]
+
+{ #category : 'tests' }
+ShipTest >> test009ShipLosesATurbineWithEachFuelPenalty [
+
+	| aShip aBoard |
+	aShip := Ship withName: 'Apollo' and: 10.
+	aBoard := Board
+				  withShips: (OrderedCollection with: aShip)
+				  boardSize: 20
+				  lengthInParsecs: 10
+				  lapsToWin: 1
+				  wormholeStart: 19
+				  wormholeEnd: 20
+				  cellGenerator: (FixedCellGenerator withAllRegularCellAmount: 20)
+				  cards: #(  ).
+
+	2 timesRepeat: [ aShip applyPenaltyIn: aBoard ].
+	self assert: aShip canKeepPlaying.
+
+	aShip applyPenaltyIn: aBoard.
+	self deny: aShip canKeepPlaying
+]

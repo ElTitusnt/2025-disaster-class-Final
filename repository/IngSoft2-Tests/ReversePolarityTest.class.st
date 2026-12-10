@@ -404,3 +404,174 @@ ReversePolarityTest >> test016ReversePolarityCanOnlyBePlayedByTheShipThatHasTheT
 		raise: Error
 		withMessageText: 'You can only play this card when its your turn'
 ]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test017RepeatOnAReversedCellAppliesItsEffectToEveryShipButTheTargetedOne [
+
+	| aGame |
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 6 4 100 )
+				 onCells: (self cellsWith: BlackHoleCell new at: 5)
+				 withDeck: {
+						 ReversePolarity new.
+						 Repeat new }.
+
+	aGame
+		playCard: (self reversePolarityOf: 'Apollo' in: aGame)
+		from: 'Apollo'
+		to: 5.
+	self play: 2 turnsOf: aGame.
+	aGame
+		playCard: (aGame deckOf: 'Orion') second
+		from: 'Orion'
+		to: 'Apollo'.
+
+	self assert: (aGame positions at: 'Apollo') equals: 3.
+	self assert: (aGame positions at: 'Orion') equals: 1
+]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test018ReversedCellStaysReversedForEveryShipThatLandsOnIt [
+
+	| aGame |
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 6 4 2 100 )
+				 onCells: (self cellsWith: BlackHoleCell new at: 5)
+				 withDeck: {
+						 ReversePolarity new.
+						 Cancellation new }.
+
+	aGame
+		playCard: (self reversePolarityOf: 'Apollo' in: aGame)
+		from: 'Apollo'
+		to: 5.
+	self play: 2 turnsOf: aGame.
+	self assert: (aGame positions at: 'Apollo') equals: 3.
+	self assert: (aGame positions at: 'Orion') equals: 5.
+
+	aGame playTurn.
+	self assert: (aGame positions at: 'Apollo') equals: 5.
+	self assert: (aGame positions at: 'Orion') equals: 1
+]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test019ReversingOneEndOfAWormholeDoesNotReverseTheOtherEnd [
+
+	| aGame |
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 6 19 100 )
+				 onCells: (self cellsWith: RegularCell new at: 5)
+				 withDeck: {
+						 ReversePolarity new.
+						 Cancellation new }.
+
+	aGame
+		playCard: (self reversePolarityOf: 'Apollo' in: aGame)
+		from: 'Apollo'
+		to: 19.
+	self play: 2 turnsOf: aGame.
+
+	self assert: (aGame positions at: 'Apollo') equals: 7.
+	self assert: (aGame positions at: 'Orion') equals: 19
+]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test020CancellingOneOfTwoReversePolaritiesLeavesTheCellReversed [
+
+	| aGame someCards |
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 6 4 100 )
+				 onCells: (self cellsWith: BlackHoleCell new at: 5)
+				 withDeck: {
+						 ReversePolarity new.
+						 Cancellation new }.
+	someCards := aGame deckOf: 'Apollo'.
+
+	aGame playCard: someCards first from: 'Apollo' to: 5.
+	aGame playTurn.
+	aGame
+		playCard: (self reversePolarityOf: 'Orion' in: aGame)
+		from: 'Orion'
+		to: 5.
+	aGame playCard: someCards second from: 'Apollo' to: someCards first.
+	aGame playTurn.
+
+	self assert: (aGame positions at: 'Apollo') equals: 3.
+	self assert: (aGame positions at: 'Orion') equals: 5
+]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test021ShipThatLandsOnAReversedBlackHoleDoesNotLoseATurbine [
+
+	| aGame someCells someCards |
+	someCells := self cellsWith: BlackHoleCell new at: 5.
+	someCells at: 9 put: BlackHoleCell new.
+	someCells at: 13 put: BlackHoleCell new.
+	aGame := self
+				 gameWithShips: #( 'Apollo' )
+				 rolling: #( 4 4 4 2 100 )
+				 onCells: someCells
+				 withDeck: {
+						 ReversePolarity new.
+						 ReversePolarity new }.
+	someCards := aGame deckOf: 'Apollo'.
+
+	aGame playCard: someCards first from: 'Apollo' to: 5.
+	aGame playCard: someCards second from: 'Apollo' to: 9.
+	self play: 4 turnsOf: aGame.
+
+	self assert: (aGame positions at: 'Apollo') equals: 11.
+	self deny: aGame isOver
+]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test022ReversePolarityCannotTargetPositionZeroOrANegativeOne [
+
+	| aGame aReversePolarity |
+	aGame := self
+				 gameWithShips: #( 'Apollo' 'Orion' )
+				 rolling: #( 4 2 100 )
+				 onCells: (self cellsWith: BlackHoleCell new at: 5)
+				 withDeck: {
+						 ReversePolarity new.
+						 Cancellation new }.
+	aReversePolarity := self reversePolarityOf: 'Apollo' in: aGame.
+
+	self
+		should: [ aGame playCard: aReversePolarity from: 'Apollo' to: 0 ]
+		raise: Error
+		withMessageText: 'There is no cell at that position'.
+	self
+		should: [ aGame playCard: aReversePolarity from: 'Apollo' to: -3 ]
+		raise: Error
+		withMessageText: 'There is no cell at that position'
+]
+
+{ #category : 'tests' }
+ReversePolarityTest >> test023ReversePolarityCannotBePlayedOnceTheGameIsOver [
+
+	| aGame |
+	aGame := self
+				 gameWithShips: #( 'Apollo' )
+				 rolling: #( 20 20 20 100 )
+				 onCells: (self cellsWith: BlackHoleCell new at: 5)
+				 withDeck: {
+						 ReversePolarity new.
+						 Cancellation new }.
+
+	self play: 3 turnsOf: aGame.
+
+	self assert: aGame isOver.
+	self
+		should: [
+			aGame
+				playCard: (self reversePolarityOf: 'Apollo' in: aGame)
+				from: 'Apollo'
+				to: 5 ]
+		raise: Error
+		withMessageText: 'game is over!'
+]
