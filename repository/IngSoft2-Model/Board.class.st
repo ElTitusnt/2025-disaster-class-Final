@@ -75,6 +75,14 @@ Board >> applyLastCardEffectTo: aShip [
 	lastCellLanded applyEffectTo: aShip in: self
 ]
 
+{ #category : 'accessing' }
+Board >> cellAt: aPosition [
+
+	(aPosition isInteger and: [ aPosition between: 1 and: map size ])
+		ifFalse: [ Error signal: 'There is no cell at that position' ].
+	^ map at: aPosition
+]
+
 { #category : 'initialization' }
 Board >> incrementLapsFor: aShip [
 
@@ -91,31 +99,13 @@ Board >> indexOfCellContaining: aShip [
 Board >> initializeWith: someShips lengthInParsecs: aLengthInParsecs laps: aLapCount wormholeStart: aWormholeStartLocation wormholeEnd: aWormholeEndLocation CellGenerator: aCellGenerator andCards: someCards [
 
 	ships := someShips.
-	lastCellLanded := RegularCell initialize.
+	lastCellLanded := RegularCell new.
 	lapsToWin := aLapCount.
 	lengthInParsecs := aLengthInParsecs.
 	lapsPerShip := Dictionary
 		               newFromKeys: ships
 		               andValues: (someShips collect: [ :_ | 0 ]).
 	possibleCards := someCards.
-	map := aCellGenerator generate.
-	WormholeCell
-		newPairIn: map
-		at: aWormholeStartLocation
-		and: aWormholeEndLocation.
-	self placeAllShipsAtStart: ships
-]
-
-{ #category : 'initialization' }
-Board >> initializeWith: someShips lengthInParsecs: aLengthInParsecs laps: aLapCount wormholeStart: aWormholeStartLocation wormholeEnd: aWormholeEndLocation andCellGenerator: aCellGenerator [
-
-	ships := someShips.
-	lastCellLanded := RegularCell initialize.
-	lapsToWin := aLapCount.
-	lengthInParsecs := aLengthInParsecs.
-	lapsPerShip := Dictionary
-		               newFromKeys: ships
-		               andValues: (someShips collect: [ :_ | 0 ]).
 	map := aCellGenerator generate.
 	WormholeCell
 		newPairIn: map
@@ -142,12 +132,6 @@ Board >> lapsCompletedOf: aShip [
 Board >> mapSize [
 
 	^ map size
-]
-
-{ #category : 'as yet unclassified' }
-Board >> moveAllToStart [
-
-	self ships do: [ :ship | self moveShipToStart: ship ]
 ]
 
 { #category : 'as yet unclassified' }
@@ -201,11 +185,11 @@ Board >> remove: aShip at: someIndex [
 ]
 
 { #category : 'removing' }
-Board >> shipThatCompletedAllLaps [
+Board >> shipThatCompletedAllLapsIfNone: aBlock [
 
 	^ ships
 		  detect: [ :ship | (self lapsCompletedOf: ship) >= lapsToWin ]
-		  ifNone: [ Error signal: 'There is no winner yet' ]
+		  ifNone: aBlock
 ]
 
 { #category : 'initialization' }

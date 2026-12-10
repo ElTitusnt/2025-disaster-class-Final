@@ -6,7 +6,6 @@ Class {
 		'dice',
 		'ships',
 		'cardEnforcer',
-		'availableCards',
 		'turnManager',
 		'rewards'
 	],
@@ -14,7 +13,7 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 SpaceShipGame class >> validateShips: shipNames andDice: someDice [
 
 	shipNames isEmpty ifTrue: [
@@ -24,8 +23,10 @@ SpaceShipGame class >> validateShips: shipNames andDice: someDice [
 		Error signal: 'Dice collection cannot be empty' ]
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 SpaceShipGame class >> withShipsNamed: someShipNames playedWith: someDice createdWith: aCellGenerator withWormholesAt: aFirstWormholeLocation and: aSecondWormholeLocation onABoardSized: aBoardSize whichToParsecsIs: anAmountOfParsecs forLaps: aLapCount withRewards: someRewards andDeck: aDeckOfCards [
+
+	self validateShips: someShipNames andDice: someDice.
 
 	^ self new
 		  initializeWith: someShipNames
@@ -40,7 +41,7 @@ SpaceShipGame class >> withShipsNamed: someShipNames playedWith: someDice create
 		  andDeck: aDeckOfCards
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'instance creation' }
 SpaceShipGame class >> withShipsNamed: someShipNames playedWith: someDice onABoardSized: aBoardSize whichToParsecsIs: aLengthInParsecs forLaps: aLapCount withWormholesAt: aFirstWormholeLocation and: aSecondWormholeLocation [
 
 	self validateShips: someShipNames andDice: someDice.
@@ -55,58 +56,48 @@ SpaceShipGame class >> withShipsNamed: someShipNames playedWith: someDice onABoa
 		  and: aSecondWormholeLocation
 ]
 
-{ #category : 'as yet unclassified' }
-SpaceShipGame >> currentTurnsShip [
+{ #category : 'private' }
+SpaceShipGame >> createBoardSized: aBoardSize lengthInParsecs: aLengthInParsecs laps: aLapCount wormholesAt: aWormholeStartLocation and: aWormholeEndLocation generatedBy: aCellGenerator cards: someCards [
 
-	^  turnManager currentTurnsShip 
+	board := Board
+		withShips: ships
+		boardSize: aBoardSize
+		lengthInParsecs: aLengthInParsecs
+		lapsToWin: aLapCount
+		wormholeStart: aWormholeStartLocation
+		wormholeEnd: aWormholeEndLocation
+		cellGenerator: aCellGenerator
+		cards: someCards.
+	turnManager := TurnManager withShips: ships.
+	cardEnforcer := CardEnforcer
+		withShips: ships
+		withBoard: board
+		withTurnManager: turnManager
 ]
 
-{ #category : 'testing' }
+{ #category : 'private' }
+SpaceShipGame >> createShipsNamed: someShipNames [
+
+	ships := someShipNames collect: [ :eachName |
+		Ship withName: eachName and: 2 * dice maxThrow ]
+]
+
+{ #category : 'accessing' }
+SpaceShipGame >> currentTurnsShip [
+
+	^ turnManager currentTurnsShip
+]
+
+{ #category : 'accessing' }
 SpaceShipGame >> deckOf: aSpaceshipName [
 
 	^ (self findShip: aSpaceshipName) cards
 ]
 
-{ #category : 'testing' }
-SpaceShipGame >> findShip: aShipName [
+{ #category : 'private' }
+SpaceShipGame >> defaultCellGeneratorFor: aBoardSize [
 
-	^ ships
-		  detect: [ :ship | ship name = aShipName ]
-		  ifNone: [ Error signal: 'No ship name found' ]
-]
-
-{ #category : 'initialization' }
-SpaceShipGame >> initializeWith: someShipNames withDice: someDice withGenerator: aCellGenerator withWormholesAt: aWormholeStartLocation and: aWormholeEndLocation withBoardSize: aBoardSize withParsecs: aLengthInParsecs withLaps: aLapCount withRewards: someRewards andDeck: aDeckOfCards [
-
-	dice := Dice with: someDice.
-	ships := someShipNames collect: [ :eachName |
-		         Ship withName: eachName and: 2 * dice maxThrow ].
-	ships do: [ :player |
-		player
-			giveCard: aDeckOfCards first deepCopy;
-			giveCard: aDeckOfCards second deepCopy ].
-
-	board := Board
-		         withShips: ships
-					boardSize: aBoardSize 
-		         lengthInParsecs: aLengthInParsecs
-		         lapsToWin: aLapCount
-		         wormholeStart: aWormholeStartLocation
-		         wormholeEnd: aWormholeEndLocation
-		         cellGenerator: aCellGenerator
-		         cards: aDeckOfCards.
-	turnManager := TurnManager withShips: ships.
-	rewards := someRewards.
-	cardEnforcer := CardEnforcer
-		                withShips: ships
-		                withBoard: board
-		                withTurnManager: turnManager
-]
-
-{ #category : 'initialization' }
-SpaceShipGame >> initializeWithShipNames: someShipNames dice: someDice boardSize: aBoardSize lengthInParsecs: aLengthInParsecs laps: aLapCount wormholesAt: aWormholeStartLocation and: aWormholeEndLocation [
-
-	| aDefaultDistribution aCellGenerator |
+	| aDefaultDistribution |
 	aDefaultDistribution := OrderedCollection new.
 	aDefaultDistribution
 		add: {
@@ -135,46 +126,98 @@ SpaceShipGame >> initializeWithShipNames: someShipNames dice: someDice boardSize
 				0.02.
 				[ AtomicBombCell new ] }.
 
-	aCellGenerator := CellGenerator
-		                  withCellCount: aBoardSize
-		                  andDistribution: aDefaultDistribution.
-	rewards := RewardManager with: {
-			           ((FuelBuffReward by: 1) -> 0.2).
-			           ((FuelDebuffReward by: 1) -> 0.8) }.
-	availableCards := {
-		                  Cancellation new.
-		                  Repeat new.
-		                  Acceleration new.
-		                  Ally new.
-		                  Overload new.
-		                  Redo new }.
+	^ CellGenerator
+		  withCellCount: aBoardSize
+		  andDistribution: aDefaultDistribution
+]
+
+{ #category : 'private' }
+SpaceShipGame >> defaultDeck [
+
+	^ {
+		  Cancellation new.
+		  Repeat new.
+		  Acceleration new.
+		  Ally new.
+		  Overload new.
+		  Redo new.
+		  ReversePolarity new }
+]
+
+{ #category : 'private' }
+SpaceShipGame >> defaultRewards [
+
+	^ RewardManager with: {
+			  ((FuelBuffReward by: 1) -> 0.2).
+			  ((FuelDebuffReward by: 1) -> 0.8) }
+]
+
+{ #category : 'accessing' }
+SpaceShipGame >> findShip: aShipName [
+
+	^ ships
+		  detect: [ :ship | ship name = aShipName ]
+		  ifNone: [ Error signal: 'No ship name found' ]
+]
+
+{ #category : 'initialization' }
+SpaceShipGame >> initializeWith: someShipNames withDice: someDice withGenerator: aCellGenerator withWormholesAt: aWormholeStartLocation and: aWormholeEndLocation withBoardSize: aBoardSize withParsecs: aLengthInParsecs withLaps: aLapCount withRewards: someRewards andDeck: aDeckOfCards [
+
 	dice := Dice with: someDice.
-	ships := someShipNames collect: [ :eachName |
-		         Ship withName: eachName and: 2 * dice maxThrow ].
-	ships do: [ :player |
-		player
-			giveCard: availableCards atRandom;
-			giveCard: availableCards atRandom ].
-	board := Board
-		         withShips: ships
-		         boardSize: aBoardSize
-		         lengthInParsecs: aLengthInParsecs
-		         lapsToWin: aLapCount
-		         wormholeStart: aWormholeStartLocation
-		         wormholeEnd: aWormholeEndLocation
-		         cellGenerator: aCellGenerator
-		         cards: availableCards.
-	turnManager := TurnManager withShips: ships.
-	board placeAllShipsAtStart: ships
+	rewards := someRewards.
+	self createShipsNamed: someShipNames.
+	ships do: [ :ship |
+		ship
+			giveCard: aDeckOfCards first deepCopy;
+			giveCard: aDeckOfCards second deepCopy ].
+	self
+		createBoardSized: aBoardSize
+		lengthInParsecs: aLengthInParsecs
+		laps: aLapCount
+		wormholesAt: aWormholeStartLocation
+		and: aWormholeEndLocation
+		generatedBy: aCellGenerator
+		cards: aDeckOfCards
+]
+
+{ #category : 'initialization' }
+SpaceShipGame >> initializeWithShipNames: someShipNames dice: someDice boardSize: aBoardSize lengthInParsecs: aLengthInParsecs laps: aLapCount wormholesAt: aWormholeStartLocation and: aWormholeEndLocation [
+
+	| availableCards |
+	dice := Dice with: someDice.
+	rewards := self defaultRewards.
+	availableCards := self defaultDeck.
+	self createShipsNamed: someShipNames.
+	ships do: [ :ship |
+		ship
+			giveCard: availableCards atRandom copy;
+			giveCard: availableCards atRandom copy ].
+	self
+		createBoardSized: aBoardSize
+		lengthInParsecs: aLengthInParsecs
+		laps: aLapCount
+		wormholesAt: aWormholeStartLocation
+		and: aWormholeEndLocation
+		generatedBy: (self defaultCellGeneratorFor: aBoardSize)
+		cards: availableCards
 ]
 
 { #category : 'testing' }
 SpaceShipGame >> isOver [
 
-	^ board anyShipCompletedAllLaps
+	^ board anyShipCompletedAllLaps or: [
+		  turnManager isAnyShipAbleToPlay not ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'private' }
+SpaceShipGame >> leaderOfTheStrandedRace [
+
+	turnManager isAnyShipAbleToPlay ifTrue: [
+		Error signal: 'There is no winner yet' ].
+	^ self findShip: self rankings first
+]
+
+{ #category : 'playing' }
 SpaceShipGame >> playCard: aCard from: aShipNamed to: aTargetNamed [
 
 	| aShip |
@@ -183,7 +226,7 @@ SpaceShipGame >> playCard: aCard from: aShipNamed to: aTargetNamed [
 	cardEnforcer playCard: aCard from: aShip target: aTargetNamed
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 SpaceShipGame >> playTurn [
 
 	| spaceshipToPlay diceThrow |
@@ -192,26 +235,24 @@ SpaceShipGame >> playTurn [
 	diceThrow := dice throw.
 	diceThrow = dice maxThrow ifTrue: [ rewards applyTo: spaceshipToPlay ].
 	spaceshipToPlay playTurnIn: board withDiceResult: diceThrow.
-	board applyEffectTo: spaceshipToPlay.
 	turnManager advanceToNextPlayer
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 SpaceShipGame >> positionOfShip: aShip [
 
 	^ board indexOfCellContaining: aShip
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'accessing' }
 SpaceShipGame >> positions [
 
 	^ Dictionary newFrom:
 		  (ships collect: [ :ship |
 			   ship name -> (self positionOfShip: ship) ])
-
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 SpaceShipGame >> rankings [
 
 	self isOver ifFalse: [ Error signal: 'Game is not over' ].
@@ -224,23 +265,22 @@ SpaceShipGame >> ships [
 	^ ships
 ]
 
-{ #category : 'as yet unclassified' }
+{ #category : 'playing' }
 SpaceShipGame >> skipTurn [
 
-	| ship |
-	ship := self currentTurnsShip.
-	ship refuel.
-	turnManager advanceToNextPlayer 
+	self verifyIsNotOver.
+	self currentTurnsShip refuel.
+	turnManager advanceToNextPlayer
 ]
 
-{ #category : 'as yet unclassified' }
-SpaceShipGame >> verifyIsNotOver [ 
+{ #category : 'private' }
+SpaceShipGame >> verifyIsNotOver [
 
 	self isOver ifTrue: [ Error signal: 'game is over!' ]
 ]
 
-{ #category : 'testing' }
+{ #category : 'accessing' }
 SpaceShipGame >> winner [
 
-	^ board shipThatCompletedAllLaps
+	^ board shipThatCompletedAllLapsIfNone: [ self leaderOfTheStrandedRace ]
 ]

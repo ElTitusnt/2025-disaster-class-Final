@@ -5,8 +5,14 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-AtomicBombCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+AtomicBombCell >> affect: aShip in: aBoard [
 
-	aBoard moveAllToStart
+	aBoard moveShipToStart: aShip
+]
+
+{ #category : 'polarity' }
+AtomicBombCell >> defaultTarget [
+
+	^ AllShipsTarget new
 ]

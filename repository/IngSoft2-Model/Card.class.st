@@ -1,10 +1,6 @@
 Class {
 	#name : 'Card',
 	#superclass : 'Object',
-	#instVars : [
-		'ships',
-		'name'
-	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
 }

@@ -9,7 +9,8 @@ Class {
 }
 
 { #category : 'as yet unclassified' }
-WormholeCell class >> newPairIn: aBoard at: firstPosition and: secondPosition [ 
+WormholeCell class >> newPairIn: aBoard at: firstPosition and: secondPosition [
+
 	| aWormhole anotherWormhole |
 	aWormhole := self new.
 	anotherWormhole := self new.
@@ -18,18 +19,13 @@ WormholeCell class >> newPairIn: aBoard at: firstPosition and: secondPosition [
 	anotherWormhole linkWith: aWormhole.
 
 	aBoard at: firstPosition put: aWormhole.
-	aBoard at: secondPosition put: anotherWormhole.
-
+	aBoard at: secondPosition put: anotherWormhole
 ]
 
-{ #category : 'as yet unclassified' }
-WormholeCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+WormholeCell >> affect: aShip in: aBoard [
 
-	| currentCell |
-
-	currentCell := aBoard whereIs: aShip.
-
-	currentCell leaves: aShip.
+	(aBoard whereIs: aShip) leaves: aShip.
 	linkedCell enters: aShip
 ]
 
