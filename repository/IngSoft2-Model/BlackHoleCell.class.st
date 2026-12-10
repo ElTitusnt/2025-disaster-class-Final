@@ -5,8 +5,9 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-BlackHoleCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+BlackHoleCell >> affect: aShip in: aBoard [
 
-	aShip move: -4 in: aBoard
+	aShip move: -4 in: aBoard.
+	aShip loseTurbine
 ]

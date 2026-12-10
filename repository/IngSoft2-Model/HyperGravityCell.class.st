@@ -14,8 +14,8 @@ HyperGravityCell class >> requiringMinimumRoll: aNumber [
 	^ self new initializeWithRequiredRoll: aNumber
 ]
 
-{ #category : 'as yet unclassified' }
-HyperGravityCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+HyperGravityCell >> affect: aShip in: aBoard [
 
 	aShip changeRequiredRollTo: requiredRoll
 ]
@@ -23,6 +23,5 @@ HyperGravityCell >> applyEffectTo: aShip in: aBoard [
 { #category : 'as yet unclassified' }
 HyperGravityCell >> initializeWithRequiredRoll: aNumber [
 
-	super initialize.
 	requiredRoll := aNumber
 ]

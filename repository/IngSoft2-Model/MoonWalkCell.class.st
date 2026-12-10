@@ -14,19 +14,20 @@ MoonWalkCell class >> withSteps: n [
 	^ self new initializeWithSteps: n
 ]
 
-{ #category : 'as yet unclassified' }
-MoonWalkCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+MoonWalkCell >> affect: aShip in: aBoard [
 
-	| allOtherShips |
-	allOtherShips := aBoard ships reject: [ :each | each = aShip ].
+	aShip move: stepsBack negated in: aBoard
+]
 
-	allOtherShips do: [ :ship |
-		ship move: stepsBack negated in: aBoard ]
+{ #category : 'polarity' }
+MoonWalkCell >> defaultTarget [
+
+	^ OtherShipsTarget new
 ]
 
 { #category : 'as yet unclassified' }
 MoonWalkCell >> initializeWithSteps: n [
 
-	super initialize.
 	stepsBack := n
 ]

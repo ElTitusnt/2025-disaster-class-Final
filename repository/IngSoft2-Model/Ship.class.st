@@ -9,7 +9,8 @@ Class {
 		'diceAdjustment',
 		'cards',
 		'requiredRoll',
-		'ally'
+		'ally',
+		'turbines'
 	],
 	#category : 'IngSoft2-Model',
 	#package : 'IngSoft2-Model'
@@ -18,6 +19,8 @@ Class {
 { #category : 'as yet unclassified' }
 Ship class >> withName: aName and: aFuelAmount [
 
+	aFuelAmount > 0 ifFalse: [
+		Error signal: 'A ship needs a positive amount of fuel' ].
 	^ self new initializeWith: aName and: aFuelAmount
 ]
 
@@ -33,13 +36,20 @@ Ship >> applyPenaltyIn: aBoard [
 	self refuel.
 	self loseTurn.
 	self loseTurn.
+	self loseTurbine.
 	aBoard moveShipToStart: self
+]
+
+{ #category : 'testing' }
+Ship >> canKeepPlaying [
+
+	^ turbines > 0
 ]
 
 { #category : 'accessing' }
 Ship >> cards [
 
-	^ cards
+	^ cards copy
 ]
 
 { #category : 'as yet unclassified' }
@@ -92,7 +102,14 @@ Ship >> initializeWith: aName and: aFuelAmount [
 	cards := OrderedCollection new.
 	diceAdjustment := 0.
 	requiredRoll := 0.
-	ally := NullShip new.
+	turbines := 3.
+	ally := NullShip new
+]
+
+{ #category : 'turbines' }
+Ship >> loseTurbine [
+
+	turbines := turbines - 1 max: 0
 ]
 
 { #category : 'as yet unclassified' }
@@ -125,12 +142,11 @@ Ship >> name [
 { #category : 'as yet unclassified' }
 Ship >> playTurnIn: aBoard withDiceResult: aDiceResult [
 
-	| anAdjustedDiceResult |
 	lostTurns > 0 ifTrue: [ ^ self lostATurn ].
-	aDiceResult < requiredRoll ifTrue: [ ^ self ].
+	aDiceResult < requiredRoll ifTrue: [ ^ self loseTurbine ].
 	requiredRoll := 0.
-	anAdjustedDiceResult := aDiceResult + diceAdjustment.
-	self move: anAdjustedDiceResult in: aBoard
+	self move: aDiceResult + diceAdjustment in: aBoard.
+	aBoard applyEffectTo: self
 ]
 
 { #category : 'as yet unclassified' }
@@ -168,7 +184,21 @@ Ship >> useAllyFuelIfNecessary: amountOfSteps in: aBoard [
 { #category : 'as yet unclassified' }
 Ship >> useCard: aCard [
 
-	cards remove: aCard ifAbsent: [
+	self verifyHolds: aCard.
+	cards remove: aCard
+]
+
+{ #category : 'turbines' }
+Ship >> verifyCanKeepPlaying [
+
+	self canKeepPlaying ifFalse: [
+		Error signal: name , ' has no turbines left' ]
+]
+
+{ #category : 'as yet unclassified' }
+Ship >> verifyHolds: aCard [
+
+	(cards includes: aCard) ifFalse: [
 		Error signal:
 			self name , ' does not have a ' , aCard class name , ' card' ]
 ]

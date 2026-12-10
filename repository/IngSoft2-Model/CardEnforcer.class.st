@@ -52,6 +52,12 @@ CardEnforcer >> board [
 
 ]
 
+{ #category : 'accessing' }
+CardEnforcer >> cellAt: aPosition [
+
+	^ board cellAt: aPosition
+]
+
 { #category : 'as yet unclassified' }
 CardEnforcer >> createAlliance: aSpaceship [ 
 
@@ -88,8 +94,10 @@ CardEnforcer >> initializeWithShips: someShips withBoard: aBoard withTurnManager
 
 { #category : 'initialization' }
 CardEnforcer >> playCard: aCard from: aShip target: aTarget [ 
+	aShip verifyCanKeepPlaying.
 	nextShip := turnManager currentTurnsShip.
 	aCard verifyCanBePlayedBy: aShip with: turnManager.
+	aShip verifyHolds: aCard.
 	aCard use: self from: aShip target: aTarget.
 	aShip useCard: aCard.
 	lastCard := aCard lastUsedCard: lastCard.

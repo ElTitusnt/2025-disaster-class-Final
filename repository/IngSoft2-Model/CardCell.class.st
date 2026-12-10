@@ -5,8 +5,8 @@ Class {
 	#package : 'IngSoft2-Model'
 }
 
-{ #category : 'as yet unclassified' }
-CardCell >> applyEffectTo: aShip in: aBoard [
+{ #category : 'effects' }
+CardCell >> affect: aShip in: aBoard [
 
-	aShip giveCard: aBoard possibleCards atRandom
+	aShip giveCard: aBoard possibleCards atRandom copy
 ]

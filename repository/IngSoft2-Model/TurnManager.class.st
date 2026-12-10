@@ -18,7 +18,12 @@ TurnManager class >> withShips: someShips [
 { #category : 'initialization' }
 TurnManager >> advanceToNextPlayer [
 
-	shipTurnIndex := shipTurnIndex \\ ships size + 1
+	| upcomingTurns |
+	upcomingTurns := (1 to: ships size) collect: [ :offset |
+		shipTurnIndex + offset - 1 \\ ships size + 1 ].
+	shipTurnIndex := upcomingTurns
+		detect: [ :index | (ships at: index) canKeepPlaying ]
+		ifNone: [ shipTurnIndex ]
 ]
 
 { #category : 'initialization' }
@@ -33,4 +38,10 @@ TurnManager >> initializeWithShips: someShips [
 	ships := someShips.
 	shipTurnIndex := 1.
 	^ self
+]
+
+{ #category : 'testing' }
+TurnManager >> isAnyShipAbleToPlay [
+
+	^ ships anySatisfy: [ :ship | ship canKeepPlaying ]
 ]
