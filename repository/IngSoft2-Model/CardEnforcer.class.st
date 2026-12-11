@@ -59,11 +59,12 @@ CardEnforcer >> cellAt: aPosition [
 ]
 
 { #category : 'as yet unclassified' }
-CardEnforcer >> createAlliance: aSpaceship [ 
+CardEnforcer >> createAlliance: aSpaceship [
 
+	aSpaceship = nextShip ifTrue: [
+		Error signal: 'A ship cannot ally with itself' ].
 	nextShip allyWith: aSpaceship.
 	aSpaceship allyWith: nextShip
-
 ]
 
 { #category : 'initialization' }

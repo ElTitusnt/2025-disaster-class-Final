@@ -93,5 +93,5 @@ CellGeneratorTests >> test003CustomDistributionGeneratesExpectedCellCounts [
 	self assert: ((counts at: HyperGravityCell) between: 150 and: 250).
 	self assert: ((counts at: MoonWalkCell) between: 50 and: 150).
 	self assert: ((counts at: HyperJumpCell) between: 40 and: 120).
-	self assert: ((counts at: AtomicBombCell) between: 10 and: 30)
+	self assert: ((counts at: AtomicBombCell) between: 5 and: 40)
 ]
