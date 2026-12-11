@@ -146,8 +146,7 @@ Board >> moveShip: aShip by: anAmount [
 	self remove: aShip at: previousIndex.
 	self insertShip: aShip at: newIndex.
 
-	previousIndex + cellsToMove - 1 // boardSize
-	> (previousIndex - 1 // boardSize) ifTrue: [
+	previousIndex + cellsToMove - 1 // boardSize timesRepeat: [
 		self incrementLapsFor: aShip ]
 ]
 
