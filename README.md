@@ -1,13 +1,12 @@
-# Ingenieria del Software II - Template
+# Ingenieria del Software II - Final 2025 - Tema D
 
-![GHA Status](https://github.com/uca-argentina/project-template/actions/workflows/GHA.yml/badge.svg)
-[![Coverage Status](https://coveralls.io/repos/github/uca-argentina/project-template/badge.svg?branch=master)](https://coveralls.io/github/uca-argentina/project-template?branch=master)
+![GHA Status](https://github.com/ElTitusnt/2025-disaster-class-Final/actions/workflows/GHA.yml/badge.svg)
 
 ## Metacello
 
 ```smalltalk
 Metacello new
    baseline: 'IngSoft2';
-   githubUser: 'uca-argentina' project: '2025-disaster-class' commitish: 'master' path: 'repository';
+   githubUser: 'ElTitusnt' project: '2025-disaster-class-Final' commitish: 'master' path: 'repository';
    load: 'development'.
 ```
